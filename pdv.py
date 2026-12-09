@@ -430,9 +430,9 @@ def tela_vendas(sb, gestora, admin, pecas):
             "Total": brl(v["total"]),
             "Situação": "Cancelada" if v.get("cancelada") else "OK"} for v in vendas],
             hide_index=True, use_container_width=True)
-    if todas and ok:
+    if ok:
         with st.expander("Cancelar uma venda"):
-            st.caption("A venda fica registrada como cancelada e as peças voltam para o estoque.")
+            st.caption("A venda fica registrada como cancelada, com o seu nome e o motivo, e as peças voltam para o estoque.")
             alvo = st.selectbox("Venda", ok, key="pdv_canc_id", format_func=lambda v: f'Nº {v["id"]} · {data_txt(v["criado"])} · '
                                                                                         f'{v["vendedora"]} · {brl(v["total"])}')
             motivo = st.text_input("Motivo", key="pdv_canc_motivo")
