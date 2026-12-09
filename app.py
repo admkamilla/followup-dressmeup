@@ -1,7 +1,8 @@
 """FOLLOW UP - DRESS ME UP GOIANIA
 
 App da equipe de vendas: lista de clientes para follow-up, atualizada com a agenda da loja.
-Não mostra valores, pedidos ou faturamento.
+O follow-up não mostra valores, pedidos ou faturamento.
+A aba PDV acessórios (arquivo pdv.py) registra a venda de acessórios e baixa o estoque.
 """
 import time
 from datetime import date, datetime, timedelta, timezone
@@ -10,6 +11,8 @@ from zoneinfo import ZoneInfo
 
 import streamlit as st
 from supabase import create_client
+
+import pdv
 
 st.set_page_config(page_title="FOLLOW UP - DRESS ME UP GOIANIA", page_icon="📋", layout="wide")
 
@@ -185,6 +188,8 @@ def sair():
         pass
     for k in ("sb", "user_email", "nome_vendedora", "gestora", "ultima_atividade"):
         st.session_state.pop(k, None)
+    for k in [k for k in st.session_state if str(k).startswith("pdv")]:
+        st.session_state.pop(k, None)
     st.rerun()
 
 
@@ -346,8 +351,9 @@ def tela_lista():
             nome = ""
         st.session_state.nome_vendedora = nome
     topo, botao = st.columns([6, 1], vertical_alignment="center")
-    titulo = "Confirmar agendamentos" if not st.session_state.get("gestora") \
-        and st.session_state.get("aba") == "Confirmar agendamentos" else "Follow-up"
+    aba_atual = st.session_state.get("aba")
+    titulo = "PDV de acessórios" if aba_atual == "PDV acessórios" else (
+        "Confirmar agendamentos" if not st.session_state.get("gestora") and aba_atual == "Confirmar agendamentos" else "Follow-up")
     topo.markdown(f'<div class="marca-topo">DRESS ME UP · GOIÂNIA</div><h1 class="titulo">{titulo}</h1>',
                   unsafe_allow_html=True)
     if botao.button("Sair", key="sair", use_container_width=True):
@@ -362,13 +368,12 @@ def tela_lista():
         return
     if gestora:
         painel_rede(nome)
-    if gestora:
-        # gestoras acompanham só o follow-up (resumo por vendedora); a confirmação fica com as vendedoras
-        tela_followup(nome, gestora)
-        return
-    aba = st.radio("Tela", ["Follow-up", "Confirmar agendamentos"], horizontal=True,
-                   label_visibility="collapsed", key="aba")
-    if aba.startswith("Confirmar"):
+    # gestoras acompanham o follow-up (resumo por vendedora); a confirmação fica com as vendedoras
+    telas = ["Follow-up", "PDV acessórios"] if gestora else ["Follow-up", "Confirmar agendamentos", "PDV acessórios"]
+    aba = st.radio("Tela", telas, horizontal=True, label_visibility="collapsed", key="aba")
+    if aba.startswith("PDV"):
+        pdv.tela_pdv(cliente_supabase(), nome, gestora)
+    elif aba.startswith("Confirmar"):
         tela_confirmar(nome, gestora)
     else:
         tela_followup(nome, gestora)
