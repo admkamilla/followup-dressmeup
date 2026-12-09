@@ -30,6 +30,22 @@ CSS = """
 .st-key-pdv_aba label:has(input:checked){background:var(--bege2);box-shadow:0 0 0 1px var(--tinta)}
 .st-key-pdv_aba label:has(input:checked) p{color:var(--tinta)!important}
 [class*="st-key-pdvpeca_"]{background:#fff;border:1px solid var(--linha)!important;border-radius:10px;padding:10px 12px}
+/* o Streamlit fixa a largura de cada item em pixels; dentro dos quadros com margem interna, tudo segue a largura do quadro */
+[class*="st-key-pdvpeca_"],.st-key-pdv_carrinho,.st-key-pdv_painel{box-sizing:border-box!important;width:100%!important;max-width:100%!important}
+[class*="st-key-pdvpeca_"] [data-testid="stElementContainer"],.st-key-pdv_carrinho [data-testid="stElementContainer"],.st-key-pdv_painel [data-testid="stElementContainer"],
+[class*="st-key-pdvpeca_"] [data-testid="stVerticalBlock"],.st-key-pdv_carrinho [data-testid="stVerticalBlock"],.st-key-pdv_painel [data-testid="stVerticalBlock"],
+.st-key-pdv_carrinho [data-testid="stHorizontalBlock"],.st-key-pdv_painel [data-testid="stHorizontalBlock"],
+.st-key-pdv_carrinho [data-testid="stForm"],.st-key-pdv_painel [data-testid="stForm"]{width:100%!important;max-width:100%!important;box-sizing:border-box}
+[class*="st-key-pdvpeca_"] .stButton,[class*="st-key-pdvpeca_"] .stButton button,.st-key-pdv_carrinho .stButton,.st-key-pdv_carrinho .stButton button,
+.st-key-pdv_carrinho [data-baseweb="select"],.st-key-pdv_carrinho [data-testid="stSelectbox"],.st-key-pdv_carrinho [data-testid="stTextInput"]{width:100%!important;max-width:100%!important}
+[class*="st-key-pdvpeca_"] div,.st-key-pdv_carrinho div,.st-key-pdv_painel div{max-width:100%!important;box-sizing:border-box}
+[class*="st-key-pdvpeca_"] [data-testid="stMarkdown"],[class*="st-key-pdvpeca_"] [data-testid="stMarkdownContainer"],
+.st-key-pdv_carrinho [data-testid="stMarkdown"],.st-key-pdv_carrinho [data-testid="stMarkdownContainer"],
+[class*="st-key-pdvpeca_"] [data-testid="stImage"],[class*="st-key-pdvpeca_"] [data-testid="stImage"] img,
+[class*="st-key-pdvpeca_"] [data-testid="stImageContainer"]{width:100%!important;max-width:100%!important}
+.pdv-nome{overflow-wrap:anywhere}
+[class*="st-key-pdvpeca_"] .pdv-nome{min-height:2.6em}
+[class*="st-key-pdvm_"] button,[class*="st-key-pdvp_"] button{padding:0!important;min-height:2.2rem}
 [class*="st-key-pdvpeca_"] img{border-radius:6px;aspect-ratio:1;object-fit:cover}
 .st-key-pdv_carrinho,.st-key-pdv_painel{background:#fff;border:1px solid var(--linha);border-radius:10px;padding:14px 18px}
 .pdv-nome{font-size:14px;font-weight:600;color:var(--tinta);margin:0;line-height:1.3}
@@ -289,7 +305,7 @@ def tela_vender(sb, nome, escolhe_vendedora, pecas):
                     else:
                         cart[cod] = qtd - 1
                     st.rerun()
-                if c.button("+", key=f"pdvp_{cod}", use_container_width=True):
+                if c.button("＋", key=f"pdvp_{cod}", use_container_width=True):
                     adicionar(cod)
                     st.rerun()
                 d.markdown(f'<p class="pdv-preco" style="text-align:right">{brl(p["preco"] * qtd)}</p>', unsafe_allow_html=True)
