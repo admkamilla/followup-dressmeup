@@ -319,20 +319,22 @@ def tela_vender(sb, nome, escolhe_vendedora, pecas):
                                          format_func=lambda v: v or "Escolha")
             else:
                 vendedora = nome
-                st.markdown(f'<p class="pdv-meta">Vendedora: <b>{_esc(nome)}</b></p>', unsafe_allow_html=True)
+                st.markdown(f'<p class="pdv-meta" style="margin:6px 0 8px">Vendedora: <b>{_esc(nome)}</b></p>', unsafe_allow_html=True)
             a, b = st.columns(2)
             pagamento = a.selectbox("Pagamento", PAGAMENTOS, key=f"pdv_pag_{n}")
             parcelas = b.selectbox("Parcelas", list(range(1, 7)), key=f"pdv_parc_{n}", format_func=lambda v: f"{v}x",
                                    disabled=pagamento != "Crédito")
             a, b = st.columns(2)
             desc_txt = a.text_input("Desconto (R$)", key=f"pdv_desc_{n}", placeholder="0,00")
-            cliente = b.text_input("Cliente ou nº do contrato", key=f"pdv_cli_{n}", placeholder="Opcional")
+            cliente = b.text_input("Cliente ou nº do contrato *", key=f"pdv_cli_{n}", placeholder="Obrigatório")
             desconto = centavos(desc_txt)
             total = subtotal - (desconto or 0)
             st.markdown(f'<div class="pdv-total"><span>Total</span><b>{brl(max(0, total))}</b></div>', unsafe_allow_html=True)
             if st.button("Finalizar venda", key="pdv_ok", type="primary", use_container_width=True, disabled=not cart):
                 if escolhe_vendedora and not vendedora:
                     st.error("Escolha a vendedora.")
+                elif len(cliente.strip()) < 2:
+                    st.error("Informe o nome da cliente ou o nº do contrato.")
                 elif desconto is None or desconto > subtotal:
                     st.error("Confira o desconto.")
                 else:
